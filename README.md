@@ -877,3 +877,22 @@ Follow this sequence to evaluate the system:
 - **Category**: Smart Automation
 - **Domain**: Software
 - **GitHub Repository**: [https://github.com/RishabhandSven/Polar-Operations.git](https://github.com/RishabhandSven/Polar-Operations.git)
+
+
+---
+
+# ☁️ Deploying on Render.com
+
+The repository includes a [`render.yaml`](render.yaml) Blueprint defining:
+- **PostgreSQL Database (`polarops-db`)**
+- **Backend Docker Web Service (`polarops-backend`)** — binds to Render's `$PORT` automatically.
+- **Frontend Static Site (`polarops-frontend`)** — builds with `npm install && npm run build` and rewrites `/*` to `/index.html` for SPA routing.
+
+### Deployment Steps
+1. Push this repository to GitHub and create a **New Blueprint** in the Render Dashboard pointing to it.
+2. In **`polarops-backend` → Environment**, set:
+   - `SPRING_DATASOURCE_URL`: `jdbc:postgresql://<host>:<port>/polarops?sslmode=require` (from `polarops-db` internal/external connection details)
+   - `CORS_ALLOWED_ORIGINS`: `https://<your-frontend-service>.onrender.com`
+3. In **`polarops-frontend` → Environment**, set:
+   - `VITE_API_BASE_URL`: `https://<your-backend-service>.onrender.com`
+4. Trigger a manual redeploy on `polarops-frontend` after setting `VITE_API_BASE_URL` (Vite bakes `VITE_*` variables into the bundle at build time).
